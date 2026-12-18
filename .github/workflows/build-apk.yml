@@ -23,13 +23,20 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Install Gradle 9.3.1
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle.zip
+          mkdir -p "$HOME/.local"
+          unzip -q /tmp/gradle.zip -d "$HOME/.local"
+          echo "$HOME/.local/gradle-9.3.1/bin" >> "$GITHUB_PATH"
+          rm -f /tmp/gradle.zip
 
       - name: Prepare debug keystore
         run: |
@@ -49,11 +56,10 @@ jobs:
             echo "Generated fallback debug.keystore"
           fi
 
-      - name: Ensure gradlew is executable
-        run: chmod +x gradlew
-
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          gradle --version
+          gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Prepare APK filename
         run: cp app/build/outputs/apk/debug/app-debug.apk ClipForge-debug.apk
