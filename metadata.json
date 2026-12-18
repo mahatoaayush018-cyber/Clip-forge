@@ -1,0 +1,6 @@
+{
+  "name": "ClipForge",
+  "description": "Free personal AI video clipper that finds standout moments, writes strong hooks, ranks clips, and exports vertical MP4s directly to your gallery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

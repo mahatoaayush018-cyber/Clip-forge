@@ -1,0 +1,209 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSourceType(v) {
+      return v is string && v in ['LOCAL_VIDEO', 'YOUTUBE_URL'];
+    }
+
+    function isValidProjectStatus(v) {
+      return v is string && v in ['READY', 'ANALYZING', 'COMPLETED', 'FAILED'];
+    }
+
+    function isValidHookMode(v) {
+      return v is string && v in ['BOTH', 'ORIGINAL_DIALOGUE', 'AI_TEXT'];
+    }
+
+    function isValidHookStyle(v) {
+      return v is string && v in [
+        'CURIOSITY', 'UNEXPECTED', 'QUESTION', 'FUNNY',
+        'CONTROVERSIAL', 'EMOTIONAL', 'SURPRISING', 'STORYTELLING'
+      ];
+    }
+
+    function isValidAspectRatio(v) {
+      return v is string && v in ['VERTICAL_9_16', 'SQUARE_1_1', 'LANDSCAPE_16_9'];
+    }
+
+    function isValidCaptionStyle(v) {
+      return v is string && v in ['STUDIO_POP', 'NEON_PULSE', 'MINIMAL_CLEAN', 'BOLD_IMPACT'];
+    }
+
+    function isValidMusicPreset(v) {
+      return v is string && v in ['NONE', 'LOFI_PULSE', 'AMBIENT_PAD', 'ACOUSTIC_DRIVE'];
+    }
+
+    function isValidVideoProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.sourceUri is string && data.sourceUri.size() >= 1 && data.sourceUri.size() <= 1000 &&
+        isValidSourceType(data.sourceType) &&
+        data.channelOrSource is string && data.channelOrSource.size() <= 120 &&
+        (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 1000)) &&
+        data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 86400000 &&
+        data.widthPx is int && data.widthPx >= 0 && data.widthPx <= 16384 &&
+        data.heightPx is int && data.heightPx >= 0 && data.heightPx <= 16384 &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 &&
+        data.targetClipDurationSec is int && data.targetClipDurationSec >= 15 && data.targetClipDurationSec <= 90 &&
+        isValidHookStyle(data.preferredHookStyle) &&
+        isValidHookMode(data.preferredHookMode) &&
+        data.transcriptInput is string && data.transcriptInput.size() <= 20000 &&
+        isValidProjectStatus(data.status) &&
+        (!('errorMessage' in data) || (data.errorMessage is string && data.errorMessage.size() <= 500)) &&
+        data.clipCount is int && data.clipCount >= 0 && data.clipCount <= 200 &&
+        data.topScore is int && data.topScore >= 0 && data.topScore <= 100 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGeneratedClip(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidId(data.projectId) &&
+        data.rank is int && data.rank >= 1 && data.rank <= 500 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.startSec is int && data.startSec >= 0 && data.startSec <= 86400 &&
+        data.endSec is int && data.endSec > data.startSec && data.endSec <= 86400 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.hookStyle is string && data.hookStyle.size() >= 1 && data.hookStyle.size() <= 40 &&
+        data.hookTextOverlay is string && data.hookTextOverlay.size() >= 1 && data.hookTextOverlay.size() <= 160 &&
+        data.originalOpeningQuote is string && data.originalOpeningQuote.size() <= 400 &&
+        isValidHookMode(data.hookMode) &&
+        data.hookStrengthScore is int && data.hookStrengthScore >= 0 && data.hookStrengthScore <= 25 &&
+        data.interestingnessScore is int && data.interestingnessScore >= 0 && data.interestingnessScore <= 20 &&
+        data.entertainmentScore is int && data.entertainmentScore >= 0 && data.entertainmentScore <= 15 &&
+        data.emotionalImpactScore is int && data.emotionalImpactScore >= 0 && data.emotionalImpactScore <= 15 &&
+        data.contextCompletenessScore is int && data.contextCompletenessScore >= 0 && data.contextCompletenessScore <= 10 &&
+        data.audioVisualQualityScore is int && data.audioVisualQualityScore >= 0 && data.audioVisualQualityScore <= 10 &&
+        data.endingStrengthScore is int && data.endingStrengthScore >= 0 && data.endingStrengthScore <= 5 &&
+        data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 100 &&
+        data.scoreReason is string && data.scoreReason.size() <= 500 &&
+        data.transcriptExcerpt is string && data.transcriptExcerpt.size() <= 4000 &&
+        isValidAspectRatio(data.aspectRatio) &&
+        isValidCaptionStyle(data.captionStyle) &&
+        data.wordByWordCaptions is bool &&
+        data.speakerTracking is bool &&
+        data.dynamicZoom is bool &&
+        data.silenceRemoval is bool &&
+        data.smoothTransitions is bool &&
+        isValidMusicPreset(data.backgroundMusic) &&
+        (!('exportResolution' in data) || (data.exportResolution is string && data.exportResolution.size() <= 20)) &&
+        (!('exportedAtMs' in data) || (data.exportedAtMs is int && data.exportedAtMs >= 0)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(projectId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'sourceUri', 'sourceType', 'channelOrSource',
+          'durationMs', 'widthPx', 'heightPx', 'fileSizeBytes',
+          'targetClipDurationSec', 'preferredHookStyle', 'preferredHookMode',
+          'transcriptInput', 'status', 'clipCount', 'topScore',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'sourceUri', 'sourceType', 'channelOrSource',
+          'thumbnailUrl', 'durationMs', 'widthPx', 'heightPx', 'fileSizeBytes',
+          'targetClipDurationSec', 'preferredHookStyle', 'preferredHookMode',
+          'transcriptInput', 'status', 'errorMessage', 'clipCount', 'topScore',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidVideoProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(projectId) &&
+        isValidVideoProject(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'sourceUri', 'sourceType', 'channelOrSource', 'thumbnailUrl',
+          'durationMs', 'widthPx', 'heightPx', 'fileSizeBytes',
+          'targetClipDurationSec', 'preferredHookStyle', 'preferredHookMode',
+          'transcriptInput', 'status', 'errorMessage', 'clipCount', 'topScore',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+
+    match /users/{userId}/clips/{clipId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(clipId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(clipId) &&
+        incoming().keys().hasAll([
+          'userId', 'projectId', 'rank', 'title', 'startSec', 'endSec',
+          'category', 'hookStyle', 'hookTextOverlay', 'originalOpeningQuote',
+          'hookMode', 'hookStrengthScore', 'interestingnessScore',
+          'entertainmentScore', 'emotionalImpactScore', 'contextCompletenessScore',
+          'audioVisualQualityScore', 'endingStrengthScore', 'totalScore',
+          'scoreReason', 'transcriptExcerpt', 'aspectRatio', 'captionStyle',
+          'wordByWordCaptions', 'speakerTracking', 'dynamicZoom',
+          'silenceRemoval', 'smoothTransitions', 'backgroundMusic',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'projectId', 'rank', 'title', 'startSec', 'endSec',
+          'category', 'hookStyle', 'hookTextOverlay', 'originalOpeningQuote',
+          'hookMode', 'hookStrengthScore', 'interestingnessScore',
+          'entertainmentScore', 'emotionalImpactScore', 'contextCompletenessScore',
+          'audioVisualQualityScore', 'endingStrengthScore', 'totalScore',
+          'scoreReason', 'transcriptExcerpt', 'aspectRatio', 'captionStyle',
+          'wordByWordCaptions', 'speakerTracking', 'dynamicZoom',
+          'silenceRemoval', 'smoothTransitions', 'backgroundMusic',
+          'exportResolution', 'exportedAtMs', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidGeneratedClip(incoming(), userId) &&
+        exists(/databases/$(database)/documents/users/$(userId)/projects/$(incoming().projectId));
+
+      allow update: if isOwner(userId) &&
+        isValidId(clipId) &&
+        isValidGeneratedClip(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().projectId == existing().projectId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'rank', 'title', 'startSec', 'endSec', 'hookStyle',
+          'hookTextOverlay', 'originalOpeningQuote', 'hookMode',
+          'aspectRatio', 'captionStyle', 'wordByWordCaptions',
+          'speakerTracking', 'dynamicZoom', 'silenceRemoval',
+          'smoothTransitions', 'backgroundMusic',
+          'exportResolution', 'exportedAtMs', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(clipId);
+    }
+  }
+}

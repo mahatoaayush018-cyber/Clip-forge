@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "A user-owned video project imported from the device gallery or public YouTube metadata for AI clip detection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the video project (1 to 140 chars)."
+        },
+        "sourceUri": {
+          "type": "string",
+          "description": "Local content URI or public YouTube URL (max 1000 chars)."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["LOCAL_VIDEO", "YOUTUBE_URL"],
+          "description": "Source type identifier."
+        },
+        "channelOrSource": {
+          "type": "string",
+          "description": "Creator or device source label (max 120 chars)."
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Optional remote thumbnail URL (max 1000 chars)."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Source video duration in milliseconds."
+        },
+        "widthPx": {
+          "type": "integer",
+          "description": "Source video width in pixels."
+        },
+        "heightPx": {
+          "type": "integer",
+          "description": "Source video height in pixels."
+        },
+        "fileSizeBytes": {
+          "type": "integer",
+          "description": "Source video file size in bytes."
+        },
+        "targetClipDurationSec": {
+          "type": "integer",
+          "description": "Preferred clip duration in seconds (15 to 90)."
+        },
+        "preferredHookStyle": {
+          "type": "string",
+          "enum": ["CURIOSITY", "UNEXPECTED", "QUESTION", "FUNNY", "CONTROVERSIAL", "EMOTIONAL", "SURPRISING", "STORYTELLING"],
+          "description": "Default hook style for AI generation."
+        },
+        "preferredHookMode": {
+          "type": "string",
+          "enum": ["BOTH", "ORIGINAL_DIALOGUE", "AI_TEXT"],
+          "description": "Default opening hook mode."
+        },
+        "transcriptInput": {
+          "type": "string",
+          "description": "Optional user-supplied transcript or notes (max 20000 chars)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["READY", "ANALYZING", "COMPLETED", "FAILED"],
+          "description": "Processing status of the video project."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Optional last error message (max 500 chars)."
+        },
+        "clipCount": {
+          "type": "integer",
+          "description": "Number of generated ranked clips."
+        },
+        "topScore": {
+          "type": "integer",
+          "description": "Highest clip score from 0 to 100."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceUri",
+        "sourceType",
+        "channelOrSource",
+        "durationMs",
+        "widthPx",
+        "heightPx",
+        "fileSizeBytes",
+        "targetClipDurationSec",
+        "preferredHookStyle",
+        "preferredHookMode",
+        "transcriptInput",
+        "status",
+        "clipCount",
+        "topScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GeneratedClip": {
+      "title": "GeneratedClip",
+      "description": "An AI-detected, hooked, scored, and ranked short-form clip belonging to a user's video project.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Parent VideoProject document ID."
+        },
+        "rank": {
+          "type": "integer",
+          "description": "Rank position ordered descending by totalScore (1 = best)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise clip title (1 to 140 chars)."
+        },
+        "startSec": {
+          "type": "integer",
+          "description": "Start timestamp in seconds."
+        },
+        "endSec": {
+          "type": "integer",
+          "description": "End timestamp in seconds."
+        },
+        "category": {
+          "type": "string",
+          "description": "Moment category label (max 40 chars)."
+        },
+        "hookStyle": {
+          "type": "string",
+          "description": "Opening hook style enum name (max 40 chars)."
+        },
+        "hookTextOverlay": {
+          "type": "string",
+          "description": "Short opening hook overlay text (max 160 chars)."
+        },
+        "originalOpeningQuote": {
+          "type": "string",
+          "description": "Grounded opening quote or lead-in (max 400 chars)."
+        },
+        "hookMode": {
+          "type": "string",
+          "enum": ["BOTH", "ORIGINAL_DIALOGUE", "AI_TEXT"],
+          "description": "Hook display mode."
+        },
+        "hookStrengthScore": {
+          "type": "integer",
+          "description": "0 to 25."
+        },
+        "interestingnessScore": {
+          "type": "integer",
+          "description": "0 to 20."
+        },
+        "entertainmentScore": {
+          "type": "integer",
+          "description": "0 to 15."
+        },
+        "emotionalImpactScore": {
+          "type": "integer",
+          "description": "0 to 15."
+        },
+        "contextCompletenessScore": {
+          "type": "integer",
+          "description": "0 to 10."
+        },
+        "audioVisualQualityScore": {
+          "type": "integer",
+          "description": "0 to 10."
+        },
+        "endingStrengthScore": {
+          "type": "integer",
+          "description": "0 to 5."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "0 to 100 sum of all 7 weighted scores."
+        },
+        "scoreReason": {
+          "type": "string",
+          "description": "Honest rationale for score (max 500 chars)."
+        },
+        "transcriptExcerpt": {
+          "type": "string",
+          "description": "Clean caption excerpt (max 4000 chars)."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["VERTICAL_9_16", "SQUARE_1_1", "LANDSCAPE_16_9"],
+          "description": "Target export aspect ratio."
+        },
+        "captionStyle": {
+          "type": "string",
+          "enum": ["STUDIO_POP", "NEON_PULSE", "MINIMAL_CLEAN", "BOLD_IMPACT"],
+          "description": "Animated caption style preset."
+        },
+        "wordByWordCaptions": {
+          "type": "boolean",
+          "description": "Highlight words one by one during playback."
+        },
+        "speakerTracking": {
+          "type": "boolean",
+          "description": "Enable auto speaker tracking."
+        },
+        "dynamicZoom": {
+          "type": "boolean",
+          "description": "Enable dynamic zoom emphasis."
+        },
+        "silenceRemoval": {
+          "type": "boolean",
+          "description": "Enable silence removal preference."
+        },
+        "smoothTransitions": {
+          "type": "boolean",
+          "description": "Enable smooth transitions preference."
+        },
+        "backgroundMusic": {
+          "type": "string",
+          "enum": ["NONE", "LOFI_PULSE", "AMBIENT_PAD", "ACOUSTIC_DRIVE"],
+          "description": "Authorized background music preset."
+        },
+        "exportResolution": {
+          "type": "string",
+          "description": "Optional last exported resolution label (max 20 chars)."
+        },
+        "exportedAtMs": {
+          "type": "integer",
+          "description": "Optional epoch millis of last local gallery export."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "rank",
+        "title",
+        "startSec",
+        "endSec",
+        "category",
+        "hookStyle",
+        "hookTextOverlay",
+        "originalOpeningQuote",
+        "hookMode",
+        "hookStrengthScore",
+        "interestingnessScore",
+        "entertainmentScore",
+        "emotionalImpactScore",
+        "contextCompletenessScore",
+        "audioVisualQualityScore",
+        "endingStrengthScore",
+        "totalScore",
+        "scoreReason",
+        "transcriptExcerpt",
+        "aspectRatio",
+        "captionStyle",
+        "wordByWordCaptions",
+        "speakerTracking",
+        "dynamicZoom",
+        "silenceRemoval",
+        "smoothTransitions",
+        "backgroundMusic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "User-isolated imported video projects and AI analysis states."
+    },
+    "/users/{userId}/clips/{clipId}": {
+      "schema": { "$ref": "#/entities/GeneratedClip" },
+      "description": "User-isolated ranked short-form clips linked to projects."
+    }
+  }
+}

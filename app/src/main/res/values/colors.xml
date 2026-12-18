@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="studio_bg">#09090B</color>
+    <color name="studio_surface">#18181B</color>
+    <color name="electric_purple">#8B5CF6</color>
+    <color name="electric_blue">#38BDF8</color>
+</resources>
